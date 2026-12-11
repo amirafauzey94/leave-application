@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: leaveapp-services
+  datasource:
+    url: jdbc:postgresql://localhost:5432/leave_app
+    username: leave_user
+    password: leave_pass
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-before-production-0123456789}
+    expiry-minute: 120
+  cors:
+    allowed-origins: http://localhost:4200
+
+

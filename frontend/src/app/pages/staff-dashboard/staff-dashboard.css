@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #faf6f8;
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+}
+@media (max-width: 720px) {
+  .page {
+    padding: 16px;
+  }
+}

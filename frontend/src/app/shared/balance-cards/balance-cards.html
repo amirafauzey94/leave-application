@@ -1,0 +1,72 @@
+<div class="cards" [class.wide]="personal()">
+  @if (annual(); as a) {
+  <section class="card" aria-label="Annual leave balance">
+    <header>
+      <mat-icon>event_available</mat-icon>
+      <h2>ANNUAL LEAVE</h2>
+    </header>
+    <div class="stats">
+      <div class="stat">
+        <span class="label">Entitlement</span>
+        <span class="value">{{ a.totalDays }} days</span>
+      </div>
+      <div class="stat">
+        <span class="label">Carry Forward</span>
+        <span class="value">{{ a.carriedForwardDays }} days</span>
+      </div>
+      <div class="stat">
+        <span class="label">Balance</span>
+        <span class="value highlight">{{ a.remainingDays }} days</span>
+      </div>
+    </div>
+  </section>
+  }
+
+  @if (sick(); as s) {
+  <section class="card" aria-label="Sick leave balance">
+    <header>
+      <mat-icon>medical_services</mat-icon>
+      <h2>SICK LEAVE</h2>
+    </header>
+    <div class="stats">
+      <div class="stat">
+        <span class="label">Entitlement</span>
+        <span class="value">{{ s.totalDays }} days</span>
+      </div>
+      <div class="stat">
+        <span class="label">Carry Forward</span>
+        <span class="value">{{ s.carriedForwardDays }} days</span>
+      </div>
+      <div class="stat">
+        <span class="label">Balance</span>
+        <span class="value highlight">{{ s.remainingDays }} days</span>
+      </div>
+    </div>
+  </section>
+  }
+
+  @if (unpaid(); as u) {
+  <section class="card" aria-label="Unpaid leave">
+    <header>
+      <mat-icon>hourglass_empty</mat-icon>
+      <h2>UNPAID LEAVE</h2>
+    </header>
+    <div class="stats">
+      <div class="stat">
+        <span class="label">Entitlement</span>
+        <span class="value">Unlimited</span>
+      </div>
+      <div class="stat">
+        <span class="label">Taken</span>
+        <span class="value">{{ u.usedDays }} days</span>
+      </div>
+      <div class="stat">
+        <span class="label">Balance</span>
+        <span class="value highlight">Unlimited</span>
+      </div>
+    </div>
+  </section>
+  }
+
+  <ng-content />
+</div>

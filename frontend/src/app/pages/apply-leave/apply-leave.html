@@ -1,0 +1,111 @@
+<app-header crumb="Apply Leave" />
+
+<main class="page">
+  <a class="back" [routerLink]="auth.homeUrl()">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Back to Dashboard
+  </a>
+
+  <h1>Apply Leave</h1>
+  <p class="lead">Fill in the details below to request time off</p>
+
+  <p class="requestor">
+    Requestor: <strong>{{ auth.user()?.name }}</strong>
+    @if (auth.user()?.jobTitle) {
+    ({{ auth.user()?.jobTitle }})
+    }
+  </p>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="field">
+      <legend>Leave Type *</legend>
+      <div class="types">
+        @for (t of types; track t.code) {
+        <label class="type" [class.selected]="form.controls.leaveType.value === t.code">
+          <input type="radio" formControlName="leaveType" [value]="t.code" />
+          <mat-icon aria-hidden="true">{{ t.icon }}</mat-icon>
+          <span class="type-text">
+              <strong>{{ t.label }}</strong>
+              <small>{{ balanceText(t.code) }}</small>
+            </span>
+        </label>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Duration *</legend>
+      <mat-button-toggle-group formControlName="duration" class="toggle" aria-label="Duration">
+        <mat-button-toggle value="FULL">Full Day</mat-button-toggle>
+        <mat-button-toggle value="HALF">Half Day</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      @if (form.controls.duration.value === 'HALF') {
+      <mat-button-toggle-group formControlName="halfPart" class="toggle small" aria-label="Half day period">
+        <mat-button-toggle value="AM">Morning (AM)</mat-button-toggle>
+        <mat-button-toggle value="PM">Afternoon (PM)</mat-button-toggle>
+      </mat-button-toggle-group>
+      <small class="note">Half day applies to a single date only.</small>
+      }
+    </fieldset>
+
+    <div class="dates">
+      <mat-form-field appearance="outline">
+        <mat-label>Date From</mat-label>
+        <input matInput type="date" formControlName="startDate" [attr.min]="today" />
+        <mat-error>Date From is required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Date To</mat-label>
+        <input
+          matInput
+          type="date"
+          formControlName="endDate"
+          [attr.min]="form.controls.startDate.value || today"
+        />
+        <mat-error>Date To is required</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="preview" aria-live="polite">
+      <mat-icon aria-hidden="true">insights</mat-icon>
+      @if (previewError()) {
+      <span class="bad">{{ previewError() }}</span>
+      } @else if (preview(); as p) {
+      @if (p.days <= 0) {
+      <span class="bad">
+            No working days in the selected dates (weekends and public holidays are not counted).
+          </span>
+      } @else {
+      <span>
+            Calculated: {{ p.days.toFixed(1) }} working days ·
+            @if (p.unlimited) {
+              Unpaid leave has no balance limit.
+            } @else if (p.sufficient) {
+              Remaining {{ typeLabel() }} after approval: {{ p.remainingAfter }} days.
+            } @else {
+              <span class="bad">Your balance is not enough for this request.</span>
+            }
+          </span>
+      }
+      } @else {
+      <span>Choose your dates to see the working days and remaining balance.</span>
+      }
+    </div>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Reason / Remarks</mat-label>
+      <textarea matInput rows="3" maxlength="255" formControlName="reason"></textarea>
+      <mat-hint align="end">{{ form.controls.reason.value.length }}/255</mat-hint>
+      <mat-error>Reason is required</mat-error>
+    </mat-form-field>
+
+    <div class="actions">
+      <a mat-stroked-button [routerLink]="auth.homeUrl()">Cancel</a>
+      <button mat-flat-button type="submit" [disabled]="!canSubmit()">
+        {{ submitting() ? 'Submitting...' : 'Submit Leave Application' }}
+      </button>
+    </div>
+  </form>
+</main>

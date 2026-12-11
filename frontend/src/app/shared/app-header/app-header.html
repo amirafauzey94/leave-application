@@ -1,0 +1,32 @@
+<header class="bar">
+  <a class="brand" [routerLink]="auth.homeUrl()">
+    <mat-icon>calendar_month</mat-icon>
+    <span>StaffLeave</span>
+  </a>
+
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a [routerLink]="auth.homeUrl()">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <strong aria-current="page">{{ crumb() }}</strong>
+  </nav>
+
+  <button type="button" class="user" [matMenuTriggerFor]="menu" aria-label="Account menu">
+    <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+    <span class="who">
+      <span class="name">{{ auth.user()?.name }}</span>
+      <span class="meta">
+        {{ auth.user()?.employeeNo }}
+        @if (auth.user()?.jobTitle) {
+          · {{ auth.user()?.jobTitle }}
+        }
+      </span>
+    </span>
+  </button>
+
+  <mat-menu #menu="matMenu">
+    <button mat-menu-item (click)="auth.logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Log out</span>
+    </button>
+  </mat-menu>
+</header>

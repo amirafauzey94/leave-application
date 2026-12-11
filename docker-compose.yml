@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    container_name: leave-app-db
+    environment:
+      POSTGRES_DB: leave_app
+      POSTGRES_USER: leave_user
+      POSTGRES_PASSWORD: leave_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - leave_db_data:/var/lib/postgresql/data
+volumes:
+  leave_db_data:

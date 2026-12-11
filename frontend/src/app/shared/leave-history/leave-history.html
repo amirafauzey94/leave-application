@@ -1,0 +1,112 @@
+<section class="card" [attr.aria-labelledby]="headingId()">
+  <div class="card-head">
+    <h2 [id]="headingId()">
+      {{ title() }}
+      <span class="count">({{ total() }} {{ total() === 1 ? 'request' : 'requests' }})</span>
+    </h2>
+
+    <div class="tools">
+      <label class="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          [placeholder]="searchPlaceholder()"
+          aria-label="Search leave requests"
+          [formControl]="search"
+        />
+      </label>
+
+      <select aria-label="Filter by leave type" [formControl]="leaveType">
+        <option value="">All Leave Types</option>
+        <option value="ANNUAL">Annual Leave</option>
+        <option value="SICK">Sick Leave</option>
+        <option value="UNPAID">Unpaid Leave</option>
+      </select>
+
+      <select aria-label="Filter by status" [formControl]="status">
+        <option value="">All Status</option>
+        <option value="PENDING">Pending</option>
+        <option value="APPROVED">Approved</option>
+        <option value="REJECTED">Rejected</option>
+        <option value="CANCELLED">Cancelled</option>
+      </select>
+
+      @if (showApply()) {
+      <a mat-flat-button routerLink="/apply">
+        <mat-icon>add</mat-icon>
+        {{ applyLabel() }}
+      </a>
+      }
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+      <tr>
+        @if (scope() === 'team') {
+        <th scope="col">Employee</th>
+        }
+        <th scope="col">
+          <button type="button" class="sort" (click)="toggleSort()">
+            Date From
+            <mat-icon aria-hidden="true">{{ sortDir() === 'desc' ? 'arrow_downward' : 'arrow_upward' }}</mat-icon>
+          </button>
+        </th>
+        <th scope="col">Date To</th>
+        <th scope="col">Leave Type</th>
+        <th scope="col">Duration</th>
+        <th scope="col">Status</th>
+        <th scope="col" class="right">Action</th>
+      </tr>
+      </thead>
+      <tbody>
+      @for (r of rows(); track r.id) {
+      <tr (click)="view(r)">
+        @if (scope() === 'team') {
+        <td>
+          <strong>{{ r.employeeName }}</strong>
+          <span class="empno">{{ r.employeeNo }}</span>
+        </td>
+        }
+        <td>{{ r.startDate | date: 'dd MMM yyyy' }}</td>
+        <td>{{ r.endDate | date: 'dd MMM yyyy' }}</td>
+        <td>{{ typeLabel[r.leaveType] }}</td>
+        <td>{{ duration(r) }}</td>
+        <td>
+          <span [class]="'chip ' + r.status.toLowerCase()">{{ statusLabel[r.status] }}</span>
+        </td>
+        <td class="right">
+          <button type="button" class="view-btn" (click)="view(r); $event.stopPropagation()">
+            View Details
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </button>
+        </td>
+      </tr>
+      }
+      </tbody>
+    </table>
+
+    @if (errorMessage()) {
+    <p class="state error" role="alert">{{ errorMessage() }}</p>
+    } @else if (loading() && !rows().length) {
+    <p class="state">Loading...</p>
+    } @else if (!rows().length) {
+    <p class="state">{{ emptyText() }}</p>
+    }
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="size()"
+    [pageIndex]="page()"
+    [pageSizeOptions]="[5, 10, 20]"
+    (page)="onPage($event)"
+    aria-label="Select page of leave requests"
+  />
+
+  <p class="hint">
+    <mat-icon aria-hidden="true">info</mat-icon>
+    {{ hint() }}
+  </p>
+</section>

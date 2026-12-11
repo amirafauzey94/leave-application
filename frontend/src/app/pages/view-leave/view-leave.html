@@ -1,0 +1,131 @@
+<app-header crumb="Leave Details" />
+
+<main class="page">
+  <a class="back" [routerLink]="auth.homeUrl()">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Back to Dashboard
+  </a>
+
+  @if (loading()) {
+  <p class="state">Loading...</p>
+  } @else if (errorMessage()) {
+  <p class="state error" role="alert">{{ errorMessage() }}</p>
+  } @else if (leave(); as l) {
+  <div class="title-row">
+    <h1>Leave Details</h1>
+    <span [class]="'chip ' + l.status.toLowerCase()">{{ statusLabel[l.status] }}</span>
+  </div>
+
+  <section class="card">
+    <p class="type">
+      <mat-icon aria-hidden="true">event_available</mat-icon>
+      {{ typeLabel[l.leaveType] | uppercase }}
+    </p>
+    <h2>{{ duration(l) }}</h2>
+    <p class="applied">Applied on: {{ l.createdAt | date: 'dd MMM yyyy, hh:mm a' }}</p>
+
+    <dl class="grid">
+      <div>
+        <dt>Date From</dt>
+        <dd>{{ l.startDate | date: 'dd MMM yyyy (EEEE)' }}</dd>
+      </div>
+      <div>
+        <dt>Date To</dt>
+        <dd>{{ l.endDate | date: 'dd MMM yyyy (EEEE)' }}</dd>
+      </div>
+      <div>
+        <dt>Total Duration</dt>
+        <dd>{{ l.days.toFixed(1) }} Working {{ l.days <= 1 ? 'Day' : 'Days' }}</dd>
+      </div>
+      <div>
+        <dt>Leave Category</dt>
+        <dd>{{ typeLabel[l.leaveType] }}</dd>
+      </div>
+      <div>
+        <dt>Employee</dt>
+        <dd>{{ l.employeeName }} ({{ l.employeeNo }})</dd>
+      </div>
+      <div>
+        <dt>Approver</dt>
+        <dd>{{ l.managerName ?? 'None (approved automatically)' }}</dd>
+      </div>
+    </dl>
+
+    <hr />
+    <h3>Reason for Leave</h3>
+    <p class="reason">{{ l.reason }}</p>
+    <hr />
+
+    <h3>Approval Progress</h3>
+    <ol class="steps">
+      <li class="step done">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        <div>
+          Submitted by <strong>{{ l.employeeName }}</strong> •
+          {{ l.createdAt | date: 'dd MMM yyyy, hh:mm a' }}
+        </div>
+      </li>
+
+      @switch (l.status) {
+      @case ('PENDING') {
+      <li class="step wait">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        <div>Awaiting approval • <strong>{{ l.managerName }}</strong></div>
+      </li>
+      }
+      @case ('APPROVED') {
+      <li class="step done">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        @if (autoApproved(l)) {
+        <div>Approved automatically (no approver above you)</div>
+        } @else {
+        <div>
+          Approved by <strong>{{ l.decidedBy }}</strong> •
+          {{ l.decidedAt | date: 'dd MMM yyyy, hh:mm a' }}
+        </div>
+        }
+      </li>
+      }
+      @case ('REJECTED') {
+      <li class="step bad">
+        <mat-icon aria-hidden="true">cancel</mat-icon>
+        <div>
+          Rejected by <strong>{{ l.decidedBy }}</strong> •
+          {{ l.decidedAt | date: 'dd MMM yyyy, hh:mm a' }}
+        </div>
+      </li>
+      }
+      @case ('CANCELLED') {
+      <li class="step off">
+        <mat-icon aria-hidden="true">remove_circle</mat-icon>
+        <div>Cancelled by the requester</div>
+      </li>
+      }
+      }
+    </ol>
+
+    @if (note(l); as n) {
+    <p class="note">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      {{ n }}
+    </p>
+    }
+
+    <div class="actions">
+      @if (canCancel(l)) {
+      <button mat-stroked-button class="danger" [disabled]="busy()" (click)="cancel()">
+        <mat-icon>delete</mat-icon>
+        Cancel Leave Request
+      </button>
+      }
+      @if (canDecide(l)) {
+      <button mat-flat-button [disabled]="busy()" (click)="approve()">Approve</button>
+      <button mat-stroked-button class="danger" [disabled]="busy()" (click)="reject()">
+        Reject
+      </button>
+      }
+      <a mat-stroked-button [routerLink]="auth.homeUrl()">Back to History</a>
+    </div>
+  </section>
+  }
+</main>

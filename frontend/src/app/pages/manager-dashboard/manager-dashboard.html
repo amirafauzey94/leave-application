@@ -1,0 +1,47 @@
+<app-header crumb="Team Leave" />
+
+<main class="page">
+  <div class="title-row">
+    <h1>Manager Leave Dashboard</h1>
+    <button mat-stroked-button (click)="openCarryForward()">
+      <mat-icon>event_repeat</mat-icon>
+      Year-end Carry Forward
+    </button>
+  </div>
+
+  @if (balances().length) {
+  <app-balance-cards [balances]="balances()" [personal]="true">
+    @if (summary(); as s) {
+    <app-team-overview [summary]="s" />
+    }
+  </app-balance-cards>
+  }
+
+  <mat-tab-group animationDuration="0ms">
+    <mat-tab>
+      <ng-template mat-tab-label>
+        Staff Leave Applications
+        @if (summary(); as s) {
+        @if (s.pendingReview > 0) {
+        <span class="badge">{{ s.pendingReview }} pending</span>
+        }
+        }
+      </ng-template>
+      <div class="tab-body">
+        <app-leave-history
+          scope="team"
+          title="Staff Leave Applications"
+          initialStatus="PENDING"
+          applyLabel="Apply Personal Leave"
+          [showApply]="true"
+        />
+      </div>
+    </mat-tab>
+
+    <mat-tab label="My Leave History">
+      <div class="tab-body">
+        <app-leave-history scope="mine" title="My Leave History" [showApply]="true" />
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</main>

@@ -1,0 +1,8 @@
+<app-header crumb="My Leave" />
+
+<main class="page">
+  @if (balances().length) {
+  <app-balance-cards [balances]="balances()" />
+  }
+  <app-leave-history scope="mine" title="My Leave History" [showApply]="true" />
+</main>
